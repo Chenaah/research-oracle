@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Research Oracle | Lucky Seed</title>
+    <meta
+      name="description"
+      content="A playful seed oracle for scientists who need one plausible number and a little emotional structure."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="mist mist-left"></div>
+      <div class="mist mist-right"></div>
+      <div class="starfield"></div>
+
+      <main class="layout">
+        <section class="app-card">
+          <p class="eyebrow">Seed Oracle</p>
+          <h1>Pick a seed. Blame the cosmos.</h1>
+          <p class="hero-copy">
+            Describe the experiment, the deadline pressure, and the kind of chaos you are dealing with.
+            The oracle will derive your local weather and date automatically, then return one lucky seed with a compact explanation and a suggested move.
+          </p>
+
+          <form id="oracle-form" class="input-panel">
+            <div class="field-grid">
+              <label class="field">
+                <span>Experiment type</span>
+                <select id="experiment-type">
+                  <option value="train rl">Train RL</option>
+                  <option value="run sim">Run sim</option>
+                  <option value="collect data">Collect data</option>
+                  <option value="debug experiment">Debug experiment</option>
+                  <option value="launch ablation">Launch ablation</option>
+                  <option value="prep figures">Prep figures</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Importance</span>
+                <select id="importance">
+                  <option value="just trying">Just trying</option>
+                  <option value="paper deadline" selected>Paper deadline</option>
+                  <option value="deadline tomorrow">Deadline tomorrow</option>
+                  <option value="advisor is waiting">Advisor is waiting</option>
+                  <option value="rebuttal energy">Rebuttal energy</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Context</span>
+              <select id="context-choice">
+                <option value="changed reward">Changed reward</option>
+                <option value="switched seed" selected>Switched seed</option>
+                <option value="didn't touch the code">Didn't touch the code</option>
+                <option value="added one more baseline">Added one more baseline</option>
+                <option value="changed optimizer at 2am">Changed optimizer at 2am</option>
+                <option value="cleaned the data vaguely">Cleaned the data vaguely</option>
+                <option value="rolled back half a commit">Rolled back half a commit</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Birthday (optional)</span>
+              <input id="birthday" type="date" />
+            </label>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Your mood</span>
+                <select id="mood">
+                  <option value="calm">Calm</option>
+                  <option value="cautiously hopeful">Cautiously hopeful</option>
+                  <option value="deadline panic" selected>Deadline panic</option>
+                  <option value="overconfident">Overconfident</option>
+                  <option value="confused but committed">Confused but committed</option>
+                  <option value="one email away from collapse">One email away from collapse</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Output language</span>
+                <select id="output-language">
+                  <option value="english" selected>English</option>
+                  <option value="chinese">Chinese</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="composer-row">
+              <p id="status-line" class="status-line">Ready to recommend a number.</p>
+              <div class="header-actions">
+                <button id="surprise-button" class="ghost-button" type="button">Surprise me</button>
+                <button id="clear-button" class="ghost-button" type="button">Clear</button>
+                <button id="submit-button" class="send-button" type="submit">Generate lucky seed</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="empty-state" class="empty-state">
+            <h2>No seed yet</h2>
+            <p>Feed the oracle one experiment and it will give you a number to trust more than you should.</p>
+          </div>
+
+          <div id="result-panel" class="result-panel is-hidden">
+            <article class="result-card seed-card">
+              <div class="result-head">
+                <p class="section-label">Lucky seed</p>
+                <button class="copy-button" type="button" data-copy-target="seed-output">Copy</button>
+              </div>
+              <div id="seed-output" class="seed-output"></div>
+            </article>
+
+            <article class="result-card">
+              <div class="result-head">
+                <p class="section-label">Explanation</p>
+              </div>
+              <div id="explanation-output" class="result-body"></div>
+            </article>
+
+            <article class="result-card">
+              <div class="result-head">
+                <p class="section-label">Suggested action</p>
+              </div>
+              <div id="suggestion-output" class="result-body"></div>
+            </article>
+
+            <article class="result-card">
+              <div class="result-head">
+                <p class="section-label">Base number bank</p>
+              </div>
+              <div id="base-bank-output" class="result-body"></div>
+            </article>
+
+            <article class="result-card signal-card">
+              <div class="result-head">
+                <p class="section-label">Inputs used</p>
+              </div>
+              <div id="signal-list" class="signal-list"></div>
+            </article>
+          </div>
+
+          <section class="history-panel">
+            <div class="result-head">
+              <p class="section-label">Recent readings</p>
+            </div>
+            <div id="history-list" class="history-list"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <template id="history-template">
+      <button class="history-item" type="button">
+        <strong class="history-title"></strong>
+        <span class="history-preview"></span>
+      </button>
+    </template>
+
+    <template id="signal-template">
+      <div class="signal-pill"></div>
+    </template>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

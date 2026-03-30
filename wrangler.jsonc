@@ -1,0 +1,49 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "research-oracle",
+  "main": "./src/index.js",
+  "compatibility_date": "2026-03-28",
+  "workers_dev": true,
+  "vars": {
+    "AI_MODEL": "@cf/meta/llama-3.2-3b-instruct",
+    "AI_MAX_OUTPUT_TOKENS": "900"
+  },
+  "ratelimits": [
+    {
+      "name": "IP_RATE_LIMITER",
+      "namespace_id": "2026032802",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "IP_DAILY_QUOTA",
+        "class_name": "IpDailyQuota"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "IpDailyQuota"
+      ]
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  }
+}
